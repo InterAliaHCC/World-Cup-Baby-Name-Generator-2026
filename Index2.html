@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Cup Name Tournament</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(255, 255, 255, 0.08);
+      --panel-strong: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --line: rgba(255,255,255,0.12);
+      --shadow: 0 12px 30px rgba(0,0,0,0.25);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(34,197,94,0.12), transparent 24%),
+        linear-gradient(180deg, #0b1220, #111827 55%, #0f172a);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .hero-card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      letter-spacing: -0.02em;
+    }
+
+    h2 { font-size: 24px; }
+    h3 { font-size: 18px; }
+    h4 { font-size: 15px; }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .top-grid {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: start;
+    }
+
+    @media (max-width: 1050px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .subtle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .name-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .name-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .name-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input[type="text"] {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: rgba(56,189,248,0.7);
+      box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.10);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: white;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: white;
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+
+    .status-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .current-match {
+      display: grid;
+      gap: 16px;
+    }
+
+    .fixture-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .fixture-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .fixture-teams {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .team-box {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(16px, 2vw, 22px);
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vs {
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+    }
+
+    .result-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .knockout-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .match-history {
+      display: grid;
+      gap: 10px;
+      max-height: 360px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 950px) {
+      .groups-grid { grid-template-columns: 1fr; }
+    }
+
+    .group-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .qualified {
+      color: #86efac;
+      font-weight: 800;
+    }
+
+    .tie-warning {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.3);
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    .knockout-wrap {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .bracket {
+      display: grid;
+      grid-template-columns: repeat(4, 280px);
+      gap: 16px;
+      min-width: 1160px;
+      align-items: start;
+    }
+
+    .round-col {
+      display: grid;
+      gap: 14px;
+    }
+
+    .round-title {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: rgba(15,23,42,0.92);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      font-weight: 800;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .ko-match {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .ko-team {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      font-weight: 700;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+    }
+
+    .winner-mark {
+      color: #86efac;
+      font-weight: 800;
+    }
+
+    .locked-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <h1>World Cup Name Tournament</h1>
+        <p>
+          Enter 32 unique names, draw them into 8 groups, play the group stage one fixture at a time,
+          resolve tied groups with playoffs, then move through a fixed knockout route to the final.
+        </p>
+      </div>
+    </section>
+
+    <div class="grid top-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>1. Enter the 32 names</h2>
+            <p class="subtle">Each name becomes a “team”. All names must be unique.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" id="drawBtn">Randomise Groups</button>
+            <button class="btn-secondary" id="fillDemoBtn">Fill Demo Names</button>
+            <button class="btn-danger" id="resetBtn">Reset Tournament</button>
+          </div>
+        </div>
+        <div class="name-grid" id="nameGrid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>2. Tournament status</h2>
+            <p class="subtle">This updates as you play through the tournament.</p>
+          </div>
+        </div>
+
+        <div class="status-badges" id="statusBadges"></div>
+
+        <div style="height: 16px;"></div>
+
+        <div class="current-match" id="currentMatchArea">
+          <div class="fixture-card">
+            <div class="fixture-meta">
+              <span>Next match</span>
+              <span id="matchCounter">No tournament started</span>
+            </div>
+            <div id="fixtureInner">
+              <p>Enter 32 names and press <strong>Randomise Groups</strong> to begin.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="height: 16px;"></div>
+
+        <div>
+          <h3>Completed matches</h3>
+          <div class="match-history" id="matchHistory"></div>
+        </div>
+      </section>
+    </div>
+
+    <div style="height: 16px;"></div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Group Tables</h2>
+          <p class="subtle">Top two qualify after all matches and any required tie playoff.</p>
+        </div>
+      </div>
+      <div class="groups-grid" id="groupsGrid"></div>
+    </section>
+
+    <div style="height: 16px;"></div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Knockout Bracket</h2>
+          <p class="subtle">
+            The Round of 16 pairing rules are generated once and then fixed.
+            Each round must be completed before the next begins.
+          </p>
+        </div>
+      </div>
+      <div id="knockoutMapping" class="subtle" style="margin-bottom: 14px;"></div>
+      <div class="knockout-wrap">
+        <div class="bracket">
+          <div class="round-col">
+            <div class="round-title">Round of 16</div>
+            <div id="r16Col"></div>
+          </div>
+          <div class="round-col">
+            <div class="round-title">Quarter-finals</div>
+            <div id="qfCol"></div>
+          </div>
+          <div class="round-col">
+            <div class="round-title">Semi-finals</div>
+            <div id="sfCol"></div>
+          </div>
+          <div class="round-col">
+            <div class="round-title">Final</div>
+            <div id="fCol"></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-note">
+        Group matches use <strong>Home Win / Draw / Away Win</strong>. Tie playoffs and knockout matches use winner-only buttons.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const GROUP_LETTERS = ["A","B","C","D","E","F","G","H"];
+    const TOTAL_TEAMS = 32;
+
+    const state = {
+      started: false,
+      phase: "setup", // setup, group, tiePlayoff, knockout, complete
+      names: [],
+      groups: [],
+      groupFixtures: [],
+      playedMatches: [],
+      currentGroupMatchIndex: 0,
+      tiePlayoffs: [],
+      currentTiePlayoffIndex: 0,
+      knockoutRules: [],
+      knockout: {
+        r16: [],
+        qf: [],
+        sf: [],
+        final: []
+      }
+    };
+
+    function initNameInputs() {
+      const wrap = document.getElementById("nameGrid");
+      wrap.innerHTML = "";
+      for (let i = 0; i < TOTAL_TEAMS; i++) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = `Name ${i + 1}`;
+        input.id = `name-${i}`;
+        wrap.appendChild(input);
+      }
+    }
+
+    function fillDemoNames() {
+      const demo = [
+        "Alex","Bailey","Charlie","Dakota","Emerson","Finley","Gray","Harper",
+        "Indy","Jules","Kai","Logan","Morgan","Nico","Oakley","Parker",
+        "Quinn","Riley","Sawyer","Taylor","Uma","Vale","Winter","Xander",
+        "Yael","Zion","Avery","Blake","Casey","Drew","Elliot","Frankie"
+      ];
+      demo.forEach((name, i) => {
+        document.getElementById(`name-${i}`).value = name;
+      });
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function getEnteredNames() {
+      const names = [];
+      for (let i = 0; i < TOTAL_TEAMS; i++) {
+        const val = document.getElementById(`name-${i}`).value.trim();
+        names.push(val);
+      }
+      return names;
+    }
+
+    function validateNames(names) {
+      if (names.some(n => !n)) {
+        alert("Please enter all 32 names.");
+        return false;
+      }
+      const unique = new Set(names.map(n => n.toLowerCase()));
+      if (unique.size !== names.length) {
+        alert("All 32 names must be unique.");
+        return false;
+      }
+      return true;
+    }
+
+    function createGroups(names) {
+      const shuffled = shuffle(names);
+      const groups = [];
+
+      for (let i = 0; i < 8; i++) {
+        const teams = shuffled.slice(i * 4, i * 4 + 4).map(name => ({
+          name,
+          played: 0,
+          wins: 0,
+          draws: 0,
+          losses: 0,
+          points: 0
+        }));
+
+        groups.push({
+          letter: GROUP_LETTERS[i],
+          teams,
+          resolvedRanking: null
+        });
+      }
+
+      return groups;
+    }
+
+    function generateGroupFixtures(groups) {
+      const fixtures = [];
+      groups.forEach(group => {
+        const t = group.teams.map(x => x.name);
+        const pairings = [
+          [t[0], t[1]],
+          [t[2], t[3]],
+          [t[0], t[2]],
+          [t[1], t[3]],
+          [t[0], t[3]],
+          [t[1], t[2]]
+        ];
+        pairings.forEach((pair, idx) => {
+          fixtures.push({
+            id: `G-${group.letter}-${idx + 1}`,
+            phase: "group",
+            group: group.letter,
+            team1: pair[0],
+            team2: pair[1],
+            result: null,
+            locked: false
+          });
+        });
+      });
+      return fixtures;
+    }
+
+    function cloneTeamStats(team) {
+      return {
+        name: team.name,
+        played: team.played,
+        wins: team.wins,
+        draws: team.draws,
+        losses: team.losses,
+        points: team.points
+      };
+    }
+
+    function getGroupByLetter(letter) {
+      return state.groups.find(g => g.letter === letter);
+    }
+
+    function getTeamInGroup(group, teamName) {
+      return group.teams.find(t => t.name === teamName);
+    }
+
+    function applyGroupResult(fixture, outcome) {
+      const group = getGroupByLetter(fixture.group);
+      const team1 = getTeamInGroup(group, fixture.team1);
+      const team2 = getTeamInGroup(group, fixture.team2);
+
+      team1.played += 1;
+      team2.played += 1;
+
+      if (outcome === "team1") {
+        team1.wins += 1;
+        team1.points += 3;
+        team2.losses += 1;
+      } else if (outcome === "draw") {
+        team1.draws += 1;
+        team2.draws += 1;
+        team1.points += 1;
+        team2.points += 1;
+      } else if (outcome === "team2") {
+        team2.wins += 1;
+        team2.points += 3;
+        team1.losses += 1;
+      }
+
+      fixture.result = outcome;
+      fixture.locked = true;
+
+      state.playedMatches.push({
+        label: `Group ${fixture.group}`,
+        team1: fixture.team1,
+        team2: fixture.team2,
+        resultText:
+          outcome === "team1" ? `${fixture.team1} won`
+          : outcome === "team2" ? `${fixture.team2} won`
+          : "Draw"
+      });
+    }
+
+    function sortGroupStandard(group) {
+      return [...group.teams].sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        return a.name.localeCompare(b.name);
+      });
+    }
+
+    function allGroupMatchesComplete() {
+      return state.groupFixtures.every(f => f.locked);
+    }
+
+    function identifyTiePlayoffs() {
+      const tiePlayoffs = [];
+
+      state.groups.forEach(group => {
+        const sorted = sortGroupStandard(group);
+        const pointMap = {};
+        sorted.forEach(team => {
+          if (!pointMap[team.points]) pointMap[team.points] = [];
+          pointMap[team.points].push(team.name);
+        });
+
+        const tiedBuckets = Object.values(pointMap).filter(bucket => bucket.length > 1);
+
+        if (tiedBuckets.length === 0) {
+          group.resolvedRanking = sorted.map(t => t.name);
+          return;
+        }
+
+        let requiresPlayoff = false;
+        const tiedInfo = [];
+
+        tiedBuckets.forEach(bucket => {
+          const positions = bucket.map(name => sorted.findIndex(t => t.name === name) + 1);
+          const minPos = Math.min(...positions);
+          const maxPos = Math.max(...positions);
+
+          if (minPos <= 2 || maxPos <= 2) {
+            requiresPlayoff = true;
+            tiedInfo.push({
+              teams: bucket,
+              minPos,
+              maxPos
+            });
+          }
+        });
+
+        if (!requiresPlayoff) {
+          group.resolvedRanking = sorted.map(t => t.name);
+          return;
+        }
+
+        const affectedTeams = [...new Set(tiedInfo.flatMap(x => x.teams))];
+        tiePlayoffs.push(buildTiePlayoffForGroup(group.letter, affectedTeams, sorted.map(t => t.name)));
+      });
+
+      return tiePlayoffs.flat();
+    }
+
+    function buildTiePlayoffForGroup(groupLetter, tiedTeams, currentSortedNames) {
+      const shuffledTeams = shuffle(tiedTeams);
+      const matches = [];
+      const working = [...shuffledTeams];
+      let round = 1;
+
+      // Builds a simple elimination ladder among the tied teams.
+      // Winner gets the highest available tied position.
+      while (working.length > 1) {
+        const nextRound = [];
+        for (let i = 0; i < working.length; i += 2) {
+          if (i === working.length - 1) {
+            nextRound.push(working[i]);
+          } else {
+            const matchId = `TP-${groupLetter}-${round}-${i / 2 + 1}`;
+            const placeholderWinner = `WINNER:${matchId}`;
+            matches.push({
+              id: matchId,
+              phase: "tiePlayoff",
+              group: groupLetter,
+              round,
+              team1: working[i],
+              team2: working[i + 1],
+              winner: null,
+              locked: false,
+              placeholderWinner
+            });
+            nextRound.push(placeholderWinner);
+          }
+        }
+        working.splice(0, working.length, ...nextRound);
+        round++;
+      }
+
+      return matches;
+    }
+
+    function resolveTiePlayoffDisplayName(name) {
+      if (!name.startsWith("WINNER:")) return name;
+      const matchId = name.replace("WINNER:", "");
+      const match = state.tiePlayoffs.find(m => m.id === matchId);
+      return match && match.winner ? match.winner : "TBD";
+    }
+
+    function areTiePlayoffsComplete() {
+      return state.tiePlayoffs.every(m => m.locked);
+    }
+
+    function buildResolvedGroupRankings() {
+      state.groups.forEach(group => {
+        const sorted = sortGroupStandard(group);
+        const pointMap = {};
+        sorted.forEach(team => {
+          if (!pointMap[team.points]) pointMap[team.points] = [];
+          pointMap[team.points].push(team.name);
+        });
+
+        const tiedBuckets = Object.values(pointMap).filter(bucket => bucket.length > 1);
+        const affectsQualification = tiedBuckets.some(bucket => {
+          const positions = bucket.map(name => sorted.findIndex(t => t.name === name) + 1);
+          return Math.min(...positions) <= 2 || Math.max(...positions) <= 2;
+        });
+
+        if (!affectsQualification) {
+          group.resolvedRanking = sorted.map(t => t.name);
+          return;
+        }
+
+        const groupTieMatches = state.tiePlayoffs.filter(m => m.group === group.letter);
+        if (groupTieMatches.length === 0) {
+          group.resolvedRanking = sorted.map(t => t.name);
+          return;
+        }
+
+        const winnersInOrder = [];
+        const used = new Set();
+
+        const completeMatches = [...groupTieMatches]
+          .filter(m => m.locked)
+          .sort((a, b) => a.round - b.round);
+
+        completeMatches.forEach(m => {
+          if (m.winner && !used.has(m.winner)) {
+            winnersInOrder.push(m.winner);
+            used.add(m.winner);
+          }
+        });
+
+        const tiedTeams = [...new Set(groupTieMatches.flatMap(m => [m.team1, m.team2].map(resolveTiePlayoffDisplayNameOriginal)))];
+        const allTiedTeams = tiedTeams.filter(Boolean);
+
+        const ordered = [];
+        winnersInOrder.forEach(name => {
+          if (!ordered.includes(name)) ordered.push(name);
+        });
+
+        sorted.forEach(team => {
+          if (!ordered.includes(team.name)) ordered.push(team.name);
+        });
+
+        group.resolvedRanking = ordered;
+      });
+    }
+
+    function resolveTiePlayoffDisplayNameOriginal(name) {
+      if (!name.startsWith("WINNER:")) return name;
+      const matchId = name.replace("WINNER:", "");
+      const match = state.tiePlayoffs.find(m => m.id === matchId);
+      return match ? match.winner : null;
+    }
+
+    function generateKnockoutRules() {
+      const winners = shuffle([...GROUP_LETTERS]);
+      const runnerUps = shuffle([...GROUP_LETTERS]);
+
+      const usedRunnerUps = new Set();
+      const rules = [];
+
+      winners.forEach(wGroup => {
+        let candidate = runnerUps.find(r => r !== wGroup && !usedRunnerUps.has(r));
+        if (!candidate) {
+          candidate = GROUP_LETTERS.find(r => r !== wGroup && !usedRunnerUps.has(r));
+        }
+        usedRunnerUps.add(candidate);
+        rules.push({
+          winnerGroup: wGroup,
+          runnerUpGroup: candidate
+        });
+      });
+
+      return shuffle(rules).map((rule, index) => ({
+        matchNumber: index + 1,
+        ...rule
+      }));
+    }
+
+    function createEmptyKnockoutStructure() {
+      return {
+        r16: Array.from({ length: 8 }, (_, i) => ({
+          id: `R16-${i + 1}`,
+          round: "r16",
+          index: i,
+          label: `Round of 16 - Match ${i + 1}`,
+          team1: "TBD",
+          team2: "TBD",
+          winner: null,
+          locked: false
+        })),
+        qf: Array.from({ length: 4 }, (_, i) => ({
+          id: `QF-${i + 1}`,
+          round: "qf",
+          index: i,
+          label: `Quarter-final ${i + 1}`,
+          team1: "TBD",
+          team2: "TBD",
+          winner: null,
+          locked: false
+        })),
+        sf: Array.from({ length: 2 }, (_, i) => ({
+          id: `SF-${i + 1}`,
+          round: "sf",
+          index: i,
+          label: `Semi-final ${i + 1}`,
+          team1: "TBD",
+          team2: "TBD",
+          winner: null,
+          locked: false
+        })),
+        final: [{
+          id: "F-1",
+          round: "final",
+          index: 0,
+          label: "Final",
+          team1: "TBD",
+          team2: "TBD",
+          winner: null,
+          locked: false
+        }]
+      };
+    }
+
+    function populateRoundOf16() {
+      const rankingByGroup = {};
+      state.groups.forEach(group => {
+        rankingByGroup[group.letter] = group.resolvedRanking || sortGroupStandard(group).map(t => t.name);
+      });
+
+      state.knockout.r16.forEach((match, i) => {
+        const rule = state.knockoutRules[i];
+        match.team1 = rankingByGroup[rule.winnerGroup][0] || "TBD";
+        match.team2 = rankingByGroup[rule.runnerUpGroup][1] || "TBD";
+      });
+    }
+
+    function updateKnockoutProgression() {
+      // Quarter-finals
+      for (let i = 0; i < 4; i++) {
+        const m1 = state.knockout.r16[i * 2];
+        const m2 = state.knockout.r16[i * 2 + 1];
+        state.knockout.qf[i].team1 = m1.winner || "TBD";
+        state.knockout.qf[i].team2 = m2.winner || "TBD";
+      }
+
+      // Semi-finals
+      for (let i = 0; i < 2; i++) {
+        const m1 = state.knockout.qf[i * 2];
+        const m2 = state.knockout.qf[i * 2 + 1];
+        state.knockout.sf[i].team1 = m1.winner || "TBD";
+        state.knockout.sf[i].team2 = m2.winner || "TBD";
+      }
+
+      // Final
+      state.knockout.final[0].team1 = state.knockout.sf[0].winner || "TBD";
+      state.knockout.final[0].team2 = state.knockout.sf[1].winner || "TBD";
+    }
+
+    function startTournament() {
+      const names = getEnteredNames();
+      if (!validateNames(names)) return;
+
+      state.started = true;
+      state.phase = "group";
+      state.names = names;
+      state.groups = createGroups(names);
+      state.groupFixtures = generateGroupFixtures(state.groups);
+      state.playedMatches = [];
+      state.currentGroupMatchIndex = 0;
+      state.tiePlayoffs = [];
+      state.currentTiePlayoffIndex = 0;
+      state.knockoutRules = generateKnockoutRules();
+      state.knockout = createEmptyKnockoutStructure();
+
+      renderAll();
+    }
+
+    function renderStatus() {
+      const badgeWrap = document.getElementById("statusBadges");
+      const totalGroupPlayed = state.groupFixtures.filter(f => f.locked).length;
+      const totalGroupMatches = state.groupFixtures.length;
+      const totalTiePlayed = state.tiePlayoffs.filter(m => m.locked).length;
+      const totalTieMatches = state.tiePlayoffs.length;
+      const totalKoPlayed =
+        state.knockout.r16.filter(m => m.locked).length +
+        state.knockout.qf.filter(m => m.locked).length +
+        state.knockout.sf.filter(m => m.locked).length +
+        state.knockout.final.filter(m => m.locked).length;
+
+      badgeWrap.innerHTML = `
+        <div class="badge">Phase: ${formatPhase(state.phase)}</div>
+        <div class="badge">Group matches: ${totalGroupPlayed}/${totalGroupMatches}</div>
+        <div class="badge">Tie playoffs: ${totalTiePlayed}/${totalTieMatches}</div>
+        <div class="badge">Knockout matches: ${totalKoPlayed}/15</div>
+      `;
+    }
+
+    function formatPhase(phase) {
+      if (phase === "setup") return "Setup";
+      if (phase === "group") return "Group Stage";
+      if (phase === "tiePlayoff") return "Tie Playoffs";
+      if (phase === "knockout") return "Knockout";
+      if (phase === "complete") return "Complete";
+      return phase;
+    }
+
+    function renderCurrentMatch() {
+      const inner = document.getElementById("fixtureInner");
+      const counter = document.getElementById("matchCounter");
+
+      if (!state.started) {
+        counter.textContent = "No tournament started";
+        inner.innerHTML = `<p>Enter 32 names and press <strong>Randomise Groups</strong> to begin.</p>`;
+        return;
+      }
+
+      if (state.phase === "group") {
+        const nextFixture = state.groupFixtures.find(f => !f.locked);
+        if (!nextFixture) {
+          counter.textContent = "Group stage complete";
+          inner.innerHTML = `<p>All group matches complete.</p>`;
+          return;
+        }
+
+        const played = state.groupFixtures.filter(f => f.locked).length;
+        counter.textContent = `Group match ${played + 1} of ${state.groupFixtures.length}`;
+
+        inner.innerHTML = `
+          <div class="fixture-meta">
+            <span>Group ${nextFixture.group}</span>
+            <span>Result locks immediately once selected</span>
+          </div>
+          <div class="fixture-teams">
+            <div class="team-box">${nextFixture.team1}</div>
+            <div class="vs">VS</div>
+            <div class="team-box">${nextFixture.team2}</div>
+          </div>
+          <div class="result-buttons">
+            <button class="btn-success" onclick="playGroupMatch('team1')">${nextFixture.team1} Win</button>
+            <button class="btn-warning" onclick="playGroupMatch('draw')">Draw</button>
+            <button class="btn-success" onclick="playGroupMatch('team2')">${nextFixture.team2} Win</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.phase === "tiePlayoff") {
+        const nextTie = state.tiePlayoffs.find(m => !m.locked);
+        if (!nextTie) {
+          counter.textContent = "Tie playoffs complete";
+          inner.innerHTML = `<p>All tie playoffs complete.</p>`;
+          return;
+        }
+
+        const played = state.tiePlayoffs.filter(f => f.locked).length;
+        counter.textContent = `Tie playoff ${played + 1} of ${state.tiePlayoffs.length}`;
+
+        inner.innerHTML = `
+          <div class="fixture-meta">
+            <span>Group ${nextTie.group} Tie Playoff</span>
+            <span>Winner only</span>
+          </div>
+          <div class="fixture-teams">
+            <div class="team-box">${resolveTiePlayoffDisplayName(nextTie.team1)}</div>
+            <div class="vs">VS</div>
+            <div class="team-box">${resolveTiePlayoffDisplayName(nextTie.team2)}</div>
+          </div>
+          <div class="knockout-buttons">
+            <button class="btn-success" onclick="playTiePlayoff('${nextTie.id}', 'team1')">${resolveTiePlayoffDisplayName(nextTie.team1)} Win</button>
+            <button class="btn-success" onclick="playTiePlayoff('${nextTie.id}', 'team2')">${resolveTiePlayoffDisplayName(nextTie.team2)} Win</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.phase === "knockout") {
+        const next = getNextKnockoutMatch();
+        if (!next) {
+          counter.textContent = "Tournament complete";
+          const champion = state.knockout.final[0].winner || "Champion";
+          inner.innerHTML = `
+            <div class="fixture-meta">
+              <span>Tournament complete</span>
+              <span>Winner crowned</span>
+            </div>
+            <div class="team-box winner-mark">${champion}</div>
+          `;
+          state.phase = "complete";
+          renderStatus();
+          return;
+        }
+
+        counter.textContent = next.label;
+        inner.innerHTML = `
+          <div class="fixture-meta">
+            <span>${roundLabel(next.round)}</span>
+            <span>Winner only</span>
+          </div>
+          <div class="fixture-teams">
+            <div class="team-box">${next.team1}</div>
+            <div class="vs">VS</div>
+            <div class="team-box">${next.team2}</div>
+          </div>
+          <div class="knockout-buttons">
+            <button class="btn-success" onclick="playKnockout('${next.round}', '${next.id}', 'team1')">${next.team1} Win</button>
+            <button class="btn-success" onclick="playKnockout('${next.round}', '${next.id}', 'team2')">${next.team2} Win</button>
+          </div>
+          <div class="locked-note">Later rounds unlock only when the current round is fully complete.</div>
+        `;
+        return;
+      }
+
+      if (state.phase === "complete") {
+        const champion = state.knockout.final[0].winner || "Champion";
+        counter.textContent = "Complete";
+        inner.innerHTML = `
+          <div class="fixture-meta">
+            <span>Champion</span>
+            <span>Final completed</span>
+          </div>
+          <div class="team-box winner-mark">${champion}</div>
+        `;
+      }
+    }
+
+    function renderHistory() {
+      const wrap = document.getElementById("matchHistory");
+      if (state.playedMatches.length === 0) {
+        wrap.innerHTML = `<div class="history-item">No matches played yet.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = state.playedMatches
+        .slice()
+        .reverse()
+        .map(item => `
+          <div class="history-item">
+            <strong>${item.label}</strong><br>
+            ${item.team1} vs ${item.team2}<br>
+            <span class="subtle">${item.resultText}</span>
+          </div>
+        `)
+        .join("");
+    }
+
+    function renderGroups() {
+      const wrap = document.getElementById("groupsGrid");
+      wrap.innerHTML = "";
+
+      state.groups.forEach(group => {
+        const sorted = group.resolvedRanking
+          ? group.resolvedRanking.map(name => group.teams.find(t => t.name === name))
+          : sortGroupStandard(group);
+
+        const allMatchesPlayed = state.groupFixtures.filter(f => f.group === group.letter).every(f => f.locked);
+        const pointsMap = {};
+        sorted.forEach(team => {
+          if (!pointsMap[team.points]) pointsMap[team.points] = [];
+          pointsMap[team.points].push(team.name);
+        });
+
+        const tiedAffectingQualification = Object.values(pointsMap).some(bucket => {
+          if (bucket.length < 2) return false;
+          const positions = bucket.map(name => sorted.findIndex(t => t.name === name) + 1);
+          return Math.min(...positions) <= 2 || Math.max(...positions) <= 2;
+        });
+
+        const card = document.createElement("div");
+        card.className = "group-card";
+        card.innerHTML = `
+          <h3>Group ${group.letter}</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Team</th>
+                <th>P</th>
+                <th>W</th>
+                <th>D</th>
+                <th>L</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sorted.map((team, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td class="${idx < 2 && group.resolvedRanking ? 'qualified' : ''}">${team.name}</td>
+                  <td>${team.played}</td>
+                  <td>${team.wins}</td>
+                  <td>${team.draws}</td>
+                  <td>${team.losses}</td>
+                  <td>${team.points}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+          ${
+            allMatchesPlayed && tiedAffectingQualification && !group.resolvedRanking
+            ? `<div class="tie-warning">Tie on points affecting qualification. Tie playoff required.</div>`
+            : ``
+          }
+          ${
+            group.resolvedRanking
+            ? `<div class="tie-warning" style="background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.3); color: #bbf7d0;">Qualified: ${group.resolvedRanking[0]} and ${group.resolvedRanking[1]}</div>`
+            : ``
+          }
+        `;
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderKnockoutMapping() {
+      const mapEl = document.getElementById("knockoutMapping");
+      if (!state.started || state.knockoutRules.length === 0) {
+        mapEl.innerHTML = "No knockout route generated yet.";
+        return;
+      }
+
+      mapEl.innerHTML = state.knockoutRules
+        .map(rule =>
+          `R16 Match ${rule.matchNumber}: Winner Group ${rule.winnerGroup} vs Runner-up Group ${rule.runnerUpGroup}`
+        )
+        .join(" &nbsp; | &nbsp; ");
+    }
+
+    function roundLabel(round) {
+      if (round === "r16") return "Round of 16";
+      if (round === "qf") return "Quarter-final";
+      if (round === "sf") return "Semi-final";
+      if (round === "final") return "Final";
+      return round;
+    }
+
+    function renderKnockoutColumn(matches, containerId) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = matches.map(match => `
+        <div class="ko-match">
+          <div><strong>${match.label}</strong></div>
+          <div class="ko-team ${match.winner === match.team1 ? 'winner-mark' : ''}">${match.team1}</div>
+          <div class="ko-team ${match.winner === match.team2 ? 'winner-mark' : ''}">${match.team2}</div>
+          <div class="subtle">${match.winner ? `Winner: ${match.winner}` : 'Not played yet'}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderKnockout() {
+      renderKnockoutColumn(state.knockout.r16, "r16Col");
+      renderKnockoutColumn(state.knockout.qf, "qfCol");
+      renderKnockoutColumn(state.knockout.sf, "sfCol");
+      renderKnockoutColumn(state.knockout.final, "fCol");
+    }
+
+    function renderAll() {
+      renderStatus();
+      renderCurrentMatch();
+      renderHistory();
+      renderGroups();
+      renderKnockoutMapping();
+      renderKnockout();
+    }
+
+    function playGroupMatch(outcome) {
+      if (state.phase !== "group") return;
+      const nextFixture = state.groupFixtures.find(f => !f.locked);
+      if (!nextFixture) return;
+
+      applyGroupResult(nextFixture, outcome);
+
+      if (allGroupMatchesComplete()) {
+        state.tiePlayoffs = identifyTiePlayoffs();
+
+        if (state.tiePlayoffs.length > 0) {
+          state.phase = "tiePlayoff";
+        } else {
+          state.groups.forEach(group => {
+            group.resolvedRanking = sortGroupStandard(group).map(t => t.name);
+          });
+          populateRoundOf16();
+          updateKnockoutProgression();
+          state.phase = "knockout";
+        }
+      }
+
+      renderAll();
+    }
+
+    function playTiePlayoff(matchId, side) {
+      if (state.phase !== "tiePlayoff") return;
+      const match = state.tiePlayoffs.find(m => m.id === matchId);
+      if (!match || match.locked) return;
+
+      const team1 = resolveTiePlayoffDisplayName(match.team1);
+      const team2 = resolveTiePlayoffDisplayName(match.team2);
+      if (team1 === "TBD" || team2 === "TBD") return;
+
+      match.winner = side === "team1" ? team1 : team2;
+      match.locked = true;
+
+      state.playedMatches.push({
+        label: `Group ${match.group} Tie Playoff`,
+        team1,
+        team2,
+        resultText: `${match.winner} won`
+      });
+
+      if (areTiePlayoffsComplete()) {
+        buildResolvedGroupRankings();
+        populateRoundOf16();
+        updateKnockoutProgression();
+        state.phase = "knockout";
+      }
+
+      renderAll();
+    }
+
+    function currentRoundReady(matches) {
+      return matches.every(m => m.team1 !== "TBD" && m.team2 !== "TBD");
+    }
+
+    function allMatchesLocked(matches) {
+      return matches.every(m => m.locked);
+    }
+
+    function getNextKnockoutMatch() {
+      if (currentRoundReady(state.knockout.r16) && !allMatchesLocked(state.knockout.r16)) {
+        return state.knockout.r16.find(m => !m.locked);
+      }
+      if (allMatchesLocked(state.knockout.r16) && currentRoundReady(state.knockout.qf) && !allMatchesLocked(state.knockout.qf)) {
+        return state.knockout.qf.find(m => !m.locked);
+      }
+      if (allMatchesLocked(state.knockout.qf) && currentRoundReady(state.knockout.sf) && !allMatchesLocked(state.knockout.sf)) {
+        return state.knockout.sf.find(m => !m.locked);
+      }
+      if (allMatchesLocked(state.knockout.sf) && currentRoundReady(state.knockout.final) && !allMatchesLocked(state.knockout.final)) {
+        return state.knockout.final.find(m => !m.locked);
+      }
+      return null;
+    }
+
+    function playKnockout(round, matchId, side) {
+      if (state.phase !== "knockout") return;
+      const matchList = state.knockout[round];
+      const match = matchList.find(m => m.id === matchId);
+      if (!match || match.locked) return;
+      if (match.team1 === "TBD" || match.team2 === "TBD") return;
+
+      match.winner = side === "team1" ? match.team1 : match.team2;
+      match.locked = true;
+
+      state.playedMatches.push({
+        label: match.label,
+        team1: match.team1,
+        team2: match.team2,
+        resultText: `${match.winner} won`
+      });
+
+      updateKnockoutProgression();
+
+      const next = getNextKnockoutMatch();
+      if (!next && state.knockout.final[0].locked) {
+        state.phase = "complete";
+      }
+
+      renderAll();
+    }
+
+    function resetTournament() {
+      if (!confirm("Reset the full tournament? This will erase all progress.")) return;
+
+      state.started = false;
+      state.phase = "setup";
+      state.names = [];
+      state.groups = [];
+      state.groupFixtures = [];
+      state.playedMatches = [];
+      state.currentGroupMatchIndex = 0;
+      state.tiePlayoffs = [];
+      state.currentTiePlayoffIndex = 0;
+      state.knockoutRules = [];
+      state.knockout = createEmptyKnockoutStructure();
+
+      initNameInputs();
+      renderAll();
+    }
+
+    document.getElementById("drawBtn").addEventListener("click", startTournament);
+    document.getElementById("fillDemoBtn").addEventListener("click", fillDemoNames);
+    document.getElementById("resetBtn").addEventListener("click", resetTournament);
+
+    initNameInputs();
+    state.knockout = createEmptyKnockoutStructure();
+    renderAll();
+  </script>
+</body>
+</html>
